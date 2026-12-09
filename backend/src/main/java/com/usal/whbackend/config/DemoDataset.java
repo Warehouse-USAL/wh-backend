@@ -834,9 +834,19 @@ public final class DemoDataset {
       case COMPLETED -> {
         // Jittered by n rather than a fixed 3h/5h pair, so the history has real cycle-time
         // variance instead of every completed order taking exactly the same 5 hours.
-        Instant started = created.plus(1 + Math.floorMod(n, 4), ChronoUnit.HOURS);
+        // The demo profile has the real rovers on one small floor: an order is picked up within
+        // two minutes and delivered within about eight, so the dashboard's 5-minute SLA lands
+        // around 70% instead of 0%.
+        boolean quick = profile == SeedProfile.DEMO;
+        Instant started =
+            quick
+                ? created.plus(15L + 15L * Math.floorMod(n, 8), ChronoUnit.SECONDS)
+                : created.plus(1 + Math.floorMod(n, 4), ChronoUnit.HOURS);
         o.setStartedAt(started);
-        o.setCompletedAt(started.plus(1 + Math.floorMod(n * 3, 6), ChronoUnit.HOURS));
+        o.setCompletedAt(
+            quick
+                ? started.plus(60L + 30L * Math.floorMod(n * 7, 9), ChronoUnit.SECONDS)
+                : started.plus(1 + Math.floorMod(n * 3, 6), ChronoUnit.HOURS));
         o.setAssignedVehicleId(vehicle.getId());
       }
       case CANCELLED -> o.setCancelReason(cancelReason);
