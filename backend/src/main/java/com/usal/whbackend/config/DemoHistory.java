@@ -114,9 +114,9 @@ final class DemoHistory {
   private static final String STOCKOUT = "Stock insuficiente";
   private static final int SPIKE_NOTICE_DAYS = 10;
   // With fixed shelves nothing is left open, so an order placed shortly before the seed has
-  // already shipped: picked up after five minutes and delivered after twenty.
-  private static final java.time.Duration RECENT_PICKUP = java.time.Duration.ofMinutes(5);
-  private static final java.time.Duration RECENT_CYCLE = java.time.Duration.ofMinutes(20);
+  // already shipped: picked up after one minute and delivered after four.
+  private static final java.time.Duration RECENT_PICKUP = java.time.Duration.ofMinutes(1);
+  private static final java.time.Duration RECENT_CYCLE = java.time.Duration.ofMinutes(4);
   // The longest created → completed span DemoDataset gives a completed order (up to 4h to start,
   // up to 6h to deliver): an order more recent than this cannot have completed yet.
   private static final java.time.Duration MAX_CYCLE = java.time.Duration.ofHours(10);

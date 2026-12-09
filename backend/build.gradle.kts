@@ -60,6 +60,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // DemoProfileHistoryTest keeps several two-year datasets in memory; the 512 MB default is too tight.
+    maxHeapSize = "1g"
 }
 
 spotless {

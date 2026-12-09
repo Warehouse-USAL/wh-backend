@@ -631,7 +631,8 @@ Diferencias que conviene saber al leer los gráficos:
   sugerencias entre ellos tienen un orden estable). Con tan poco stock en estantería ninguno está
   "sano": `CUR-001` figura cubierto por una compra en camino y los otros dos a reponer. Antes de Hot Sale,
   Black Friday y Navidad el comprador llena las estanterías, así que ahí las recepciones suben. Ningún
-  rover está parado todo el año; `VHC-007` es el que falla. Los `vehicle_id` son los UUID que ya reportan
+  rover está parado todo el año; `VHC-007` es el que falla. Las órdenes se asignan en menos de 2
+  minutos y se completan en 2 a 8 (en `full` tardan horas), así que un SLA de 5 minutos da ≈ 70%. Los `vehicle_id` son los UUID que ya reportan
   los rovers reales, y hasta que llegue telemetría en vivo figuran `OFFLINE`.
 
 Todas las cuentas usan `Demo1234!`.

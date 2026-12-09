@@ -377,4 +377,41 @@ class DemoProfileHistoryTest {
     assertThat(early).isBetween(0.02, 0.15);
     assertThat(late).isBetween(0.15, 0.45).isGreaterThan(early * 2);
   }
+
+  /**
+   * The dashboard counts an order "within SLA" when it completes in 5 minutes or less, which is
+   * what the three real rovers do. Orders that took hours would leave that panel at 0%.
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {EVENING, FIRST_OF_MONTH_AT_ONE, AFTER_BLACK_FRIDAY})
+  void ordersCompleteInMinutesSoTheFiveMinuteSlaIsNeitherZeroNorFull(String now) {
+    List<Order> done = completed(at(now));
+    java.time.Duration sla = java.time.Duration.ofMinutes(5);
+
+    assertThat(done)
+        .allSatisfy(
+            o -> {
+              assertThat(java.time.Duration.between(o.getCreatedAt(), o.getStartedAt()))
+                  .as("assignment latency of %s", o.getId())
+                  .isLessThan(sla);
+              assertThat(o.getCompletedAt()).isAfter(o.getStartedAt());
+            });
+
+    Map<LocalDate, List<Order>> byMonth =
+        done.stream().collect(Collectors.groupingBy(o -> day(o.getCreatedAt()).withDayOfMonth(1)));
+    byMonth.forEach(
+        (month, orders) -> {
+          double within =
+              (double)
+                      orders.stream()
+                          .filter(
+                              o ->
+                                  java.time.Duration.between(o.getCreatedAt(), o.getCompletedAt())
+                                          .compareTo(sla)
+                                      <= 0)
+                          .count()
+                  / orders.size();
+          assertThat(within).as("share within SLA in %s", month).isBetween(0.5, 0.9);
+        });
+  }
 }
